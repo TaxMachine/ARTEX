@@ -22,11 +22,12 @@ import (
 // conversation from the call context without importing intercept at call sites.
 var ConvIDFromContext = intercept.ConvIDFromContext
 
-// protectedDomains are never mutated by ARTEX, even if someone registers them:
-// the operator's primary VM must not be disturbed by an agent.
-var protectedDomains = map[string]bool{
-	"win11-26h2": true,
-}
+// protectedDomains are never mutated by ARTEX, even if someone registers them.
+// Deliberately empty since the operator's `protected` column (machines.protected)
+// is the single source of truth: a name-based list silently contradicted it
+// (office-vm was protected=false yet refused lifecycle, deadlocking a task's
+// recovery sentinels behind "on the protected list").
+var protectedDomains = map[string]bool{}
 
 // Service is the machine backend shared by the agent tools and the HTTP API.
 type Service struct {
