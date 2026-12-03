@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/TaxMachine/ARTEX/db"
 	"log"
 	"net/http"
 	"regexp"
@@ -276,6 +277,25 @@ func slug6(s string) string {
 func (s *Server) onTaskClosedSelfImprove(taskID int64) {
 	s.extractContrastiveLessons(taskID)
 	s.updateLessonOutcomes(taskID)
+	s.warnUncleanedWebArtifacts(taskID)
+}
+
+// warnUncleanedWebArtifacts surfaces leave-behinds at task close: present
+// artifacts mean the target still holds a shell/upload after the engagement.
+func (s *Server) warnUncleanedWebArtifacts(taskID int64) {
+	if s.m.pg == nil {
+		return
+	}
+	var n int
+	if err := s.m.pg.QueryRow(`SELECT count(*) FROM web_artifacts WHERE task_id=$1 AND status='present'`, fmt.Sprint(taskID)).Scan(&n); err != nil || n == 0 {
+		return
+	}
+	if t := s.m.ResolveTask(fmt.Sprint(taskID)); t != nil {
+		_, _ = s.m.pg.Exploration(t.ExpID).AppendActivity(db.Activity{
+			Worker: "system", Kind: "system",
+			Summary: fmt.Sprintf("task closed with %d web artifact(s) still present on targets — run web_artifact action=cleanup", n),
+		})
+	}
 }
 
 // contrastiveLessonsTrigger: manual backfill endpoint (mirrors the manual

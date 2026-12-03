@@ -580,6 +580,10 @@ func (s *Server) seedOrchestrationTools() {
 			// operator input requests are an executor concern (captcha/OTP walls)
 			bindings = json.RawMessage(`["worker","pentest"]`)
 		}
+		if strings.HasPrefix(t.Name(), "web_") || t.Name() == "honeypot_check" || strings.HasPrefix(t.Name(), "tunnel_") {
+			// web-engagement kit: executors that touch live web targets
+			bindings = json.RawMessage(`["worker","pentest","auto"]`)
+		}
 		_ = s.m.PG().SeedTool(t.Name(), t.Description(), schema, bindings)
 	}
 	s.refreshBuiltinToolSchemas()

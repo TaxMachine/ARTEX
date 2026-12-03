@@ -87,6 +87,9 @@ func AugmentTools(ctx context.Context, agentKey string, base []actool.CoreTool) 
 	out = applyToolRAG(ctx, agentKey, out, def.Deferred, bm25Score)
 	out = slimToolSchemas(out)
 	out, def.FindingGuidance = findingWorkflowTools(agentKey, out)
+	var webGuidance string
+	out, webGuidance = webEngagementTools(agentKey, out)
+	def.FindingGuidance += webGuidance
 	for i, t := range out {
 		out[i] = guardPanic(t)
 	}
