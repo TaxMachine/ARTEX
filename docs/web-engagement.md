@@ -67,6 +67,32 @@ The tool returns the exact client command to run on the target; the shell
 listener then binds `127.0.0.1:9001` on the redirector side. `tunnel_stop`
 cleans the redirector up.
 
+### Extra transports (added Dec 2026)
+
+| transport | when it wins | notes |
+|---|---|---|
+| `ligolo` | you need the whole network, not one port | TUN + gVisor userland stack; unprivileged agent; nmap works natively |
+| `gost` | multi-hop/relay chaining, varying wire protocol | ws/wss/quic reverse tunnel with a target-side entrypoint |
+| `revsocks` | smallest possible footprint | reverse SOCKS5 over WS/TLS, one tiny binary |
+| `cloudflared` | **no redirector IP or domain** | public trycloudflare quick tunnel as the entrypoint; best-effort (rate-limited) |
+
+Researched but requiring infrastructure the kit cannot auto-provision:
+
+- **DNS tunnel** (`iodine`, `dnscat2`) - survives DNS-only egress; needs a
+  domain with an NS delegation to the redirector. Slow but works through
+  captive portals.
+- **ICMP tunnel** (`ptunnel`, `hans`) - ICMP-only egress; raw sockets both ends.
+- **DoH tunnel** - DNS over HTTPS; blends with 443, detectable only
+  statistically.
+- **AWS IoT Secure Tunneling** - bidirectional tunnel through AWS-managed
+  infrastructure: no attacker domain/cert/redirector in the path (12 h, ~800
+  kbps). Needs an AWS account and device certificates.
+- **Cloud-service covert channels** (EuroS&P 2026) - first-party CSP endpoints
+  (S3, Blob/CloudFront, GCS) move data at 100-450 Mbps past egress filtering;
+  for exfiltration, not interactive shells.
+- **GRE/VXLAN spoofing** (Black Hat 2025) - topology theft with no foothold;
+  not a reverse-shell redirector technique.
+
 ## Notes
 
 - The kit is advisory: it never rewrites a finding or blocks a call.

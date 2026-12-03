@@ -41,7 +41,7 @@ func (s *Server) tunnelScriptPath() (string, error) {
 
 func (s *Server) toolTunnelDeploy() actool.CoreTool {
 	return wrTool("tunnel_deploy",
-		"Deploy a reverse-tunnel redirector on a machine you control (a VPS/lab box) so a target behind egress filtering can reach your listener. Pick transports by what the TARGET allows: chisel (default; TCP/UDP over HTTPS WebSocket, survives proxies and 443-only egress), wstunnel (WS/TLS, different fingerprint), ssh-r (only when outbound 22 works), socat (wide-open egress only). Starts the servers, mints a random path/token, and returns the exact client command to run on the target. Re-deploying is idempotent.",
+		"Deploy a reverse-tunnel redirector on a machine you control (a VPS/lab box) so a target behind egress filtering can reach your listener. Pick transports by what the TARGET allows: chisel (default; TCP/UDP over HTTPS WebSocket, survives proxies and 443-only egress), wstunnel (WS/TLS, different fingerprint), ssh-r (only when outbound 22 works), socat (wide-open egress only), ligolo (TUN pivot — full network routing, no SOCKS; unprivileged agent), gost (ws/wss/quic reverse tunnel with a target-side entrypoint), revsocks (tiny reverse SOCKS5 over WS/TLS), cloudflared (public trycloudflare entrypoint, no redirector IP needed). Starts the servers, mints a random path/token, and returns the exact client command to run on the target. Re-deploying is idempotent.",
 		objSchema(map[string]any{
 			"machine":    strParam("registered machine that acts as the redirector"),
 			"transports": map[string]any{"type": "array", "items": map[string]any{"type": "string", "enum": []string{"chisel", "wstunnel", "ssh-r", "socat"}}, "description": "transports to start (default: chisel)"},

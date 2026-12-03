@@ -1,0 +1,34 @@
+agent:
+    deadbeefcafe:
+        autobind: false
+        interface: ligolo
+interface:
+    ligolosample:
+        routes:
+            - 10.254.0.0/24
+            - 10.255.0.0/24
+proxy:
+    historyfile: ligolo-ng.history
+    maxinflight: 4096
+    selfcertcache: ligolo-selfcerts
+web:
+    behindreverseproxy: false
+    debug: false
+    enabled: false
+    enableui: false
+    listen: 127.0.0.1:8080
+    logfile: ui.log
+    secret: c652b53eaaf468a936370347009d2dbac1d0d92ce7b81756d19372236b4053cb
+    tls:
+        alloweddomains: []
+        autocert: false
+        certfile: ""
+        enabled: false
+        keyfile: ""
+        selfcert: false
+        selfcertcache: ligolo-selfcerts
+        selfcertdomain: ligolo
+    trustedproxies:
+        - 127.0.0.1
+    users:
+        ligolo: $argon2id$v=19$m=32768,t=3,p=4$Km6OLKSJryWrfP9vf0UgaA$s0c+0qV0dsh/oe/MJSX9UMEOlbrXT8cnWKmTf7JI6MA
