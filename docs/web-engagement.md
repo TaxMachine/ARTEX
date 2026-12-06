@@ -100,3 +100,21 @@ Researched but requiring infrastructure the kit cannot auto-provision:
   12 MB per archive.
 - The tunnel script needs `curl`/`wget` on the redirector and downloads chisel /
   wstunnel from GitHub releases; `ssh-r` and `socat` need nothing extra.
+
+## 5. Junk cleanup — `record_junk` + the sweeper
+
+`record_junk` (bound to worker/pentest/auto/mainagent) registers bulky
+regenerable artifacts as they are created — update-package downloads, extracted
+WIM/image trees, Ghidra projects, tool install trees. The sweeper:
+
+- runs every 6h, only over tasks `done/archived/failed` whose `updated_at` is
+  older than `ARTEX_JUNK_RETENTION_DAYS` (default 14) — running tasks are never
+  touched
+- removes declared paths plus known bulk patterns (`dl/`, `jms*`, `diag*`,
+  `ext_old/ext_new/ext_ckpt`, `ghidra_proj_*`, `ghidriff_out`, `ghidra`, `jdk`,
+  `stage`, and ≥64 MB `.msu/.esd/.cab/.psf/.wim` files)
+- never touches `cmd-output/`, `reports/`, `carved/`, `poc*`, `out/`, evidence
+- records every removal in `junk_log` and notes the sweep in the task's
+  System-audit activity
+
+Kill switch: `ARTEX_JUNK_CLEANUP=0`.

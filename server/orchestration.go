@@ -584,6 +584,10 @@ func (s *Server) seedOrchestrationTools() {
 			// web-engagement kit: executors that touch live web targets
 			bindings = json.RawMessage(`["worker","pentest","auto"]`)
 		}
+		if t.Name() == "record_junk" {
+			// every executor creates regenerable bulk; auto too (platform tasks)
+			bindings = json.RawMessage(`["worker","pentest","auto","mainagent"]`)
+		}
 		_ = s.m.PG().SeedTool(t.Name(), t.Description(), schema, bindings)
 	}
 	s.refreshBuiltinToolSchemas()

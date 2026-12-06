@@ -310,6 +310,7 @@ func New(ctx context.Context, m *Manager, skillDir string, dataDir string, keyDi
 			log.Printf("[retester] seed: %v", err)
 		}
 		go s.evidenceStore().RunGC(s.ctx)
+		go s.RunJunkCleanup(s.ctx)
 		s.seedPythonInterpreter()     // custom script tool: detect the python interpreter at boot and store it (only when empty)
 		go newScheduler(s).Run(s.ctx) // P3 trigger scheduling (scheduled/finding/goal events), custom agents only
 		// Vulnerability IM push delivery engine. Sits beside the Scheduler but independent: push latency demands (3s)
@@ -920,6 +921,7 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/machines/verify", s.machineVerifyCredentials)
 	mux.HandleFunc("GET /api/machines/{name}/lab-state", s.machineLabState)
 	mux.HandleFunc("GET /api/decision/stats", s.decisionStatsHandler)
+	mux.HandleFunc("POST /api/junk/sweep", s.junkSweepHandler)
 	mux.HandleFunc("POST /api/rsi/export", s.rsiExportTask)
 	mux.HandleFunc("GET /api/rsi/worlds", s.rsiListWorlds)
 	mux.HandleFunc("GET /api/rsi/ranking", s.rsiRanking)

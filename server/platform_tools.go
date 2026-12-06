@@ -33,6 +33,7 @@ func (s *Server) platformTools() []actool.CoreTool {
 		s.toolTunnelDeploy(),
 		s.toolTunnelStatus(),
 		s.toolTunnelStop(),
+		s.toolRecordJunk(),
 	}
 }
 

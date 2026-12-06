@@ -57,6 +57,8 @@ var noTargetTools = toolSet(
 	"msf_payload", "msf_handler_start", "msf_handler_status", "msf_handler_stop",
 	// canonical taxonomy lookup: platform-static list, no target data.
 	"list_vuln_classes",
+	// junk-cleanup manifest: a platform record about the task's own files.
+	"record_junk",
 	// heap-grooming: machine registry operations (gflags-equivalent + spray
 	// harness); the machine name is gated through machineTools above.
 	"page_heap", "heap_spray", "fuzz_campaign", "crash_triage_auto", "heap_query", "heap_watch", "target_watch", "crash_minimize", "ps_script",
