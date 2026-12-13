@@ -74,6 +74,7 @@ Both are remote `http` MCPs on the Docker bridge address, registered in
 | `nuclei-runner` | `http://172.17.0.1:13015/mcp` | 6 | scoped nuclei scans of lab targets (detached scans, unit `nuclei-mcp`) |
 | `semgrep` | `http://172.17.0.1:13016/mcp` | 2 | static audit, local rules + any `p/` registry passthrough | static audit of lab source with local semgrep-rules (unit `semgrep-mcp`) |
 | `ida` | `http://172.17.0.1:13011/mcp` | 33 | IDA flatpak daemon `13010` + auth bridge (`artex-mcp-bridge-ida`) |
+| `zword` | `http://172.17.0.1:13017/mcp` | 22 (+discovery) | Zword 0.2.2 decompiler engine `127.0.0.1:13018` + auth bridge (`artex-mcp-bridge-zword`) |
 | `hexbrain` | `http://172.17.0.1:13013/mcp` | 11 | hosted MCP at `https://hexbrainai.com/api/mcp` + auth bridge (`artex-mcp-bridge-hexbrain`) |
 
 - `windows-lab` is the allowlisted lab control surface (VM lifecycle, campaigns,
@@ -89,6 +90,22 @@ Both are remote `http` MCPs on the Docker bridge address, registered in
   `--share=network` (its sandbox has a private network namespace) and requires a
   bearer token; `mcp-bridge/bridge.py` injects it because ARTEX's remote-MCP
   config has no header field.
+- `zword` is the Zword 0.2.2 engine (`~/labkit/mcp-servers/zword-mcp`,
+  Apache-2.0, <https://zword.to>) served with `--tools compact`: 22 listed tools
+  (`decompile`, `function_at`, `callers`, `xrefs`, `search_constants`,
+  `search_instructions`, `emulate_function`, …) plus `discover_tools` /
+  `invoke_tool` for the remaining ~149. It decompiles a whole PE/ELF in well
+  under a second, so it is the bulk first pass — `callers`/`xrefs`/sweeps and
+  patch diffs — while `ida` stays the hands-on decompiler (IDA still folds
+  initialized-data arithmetic into string literals that Zword leaves as
+  `g_14011aa4c - 5`). The store is `/home/taxmachine/zword/store`; import roots
+  are `/home/taxmachine/ARTEX/data` and `/home/taxmachine/labkit/targets`.
+  MCP `path` arguments are host paths, so an agent passes
+  `/home/taxmachine/ARTEX/data/tasks/…`, **not** the container path
+  `/app/data/tasks/…` (files outside the roots must be copied in, or a root
+  added and `zword-mcp` restarted). The bearer token is
+  `/home/taxmachine/labkit/secrets/zword-mcp.token`; the bridge re-reads it per
+  request. Details: `/home/taxmachine/labkit/mcp-servers/zword-mcp/README.md`.
 - `hexbrain` is a hosted vulnerability-report library (HackerOne disclosures, payload
   references, CVE checks). The API key lives in
   `/home/taxmachine/mcp-bridge/hexbrain.token` (0600) and the bridge injects the
@@ -105,7 +122,7 @@ Both are remote `http` MCPs on the Docker bridge address, registered in
 Units (user scope, enabled):
 
 ```bash
-systemctl --user status artex-ida-mcp artex-mcp-bridge-ida artex-mcp-bridge-windbg windows-lab-mcp qtest-mcp
+systemctl --user status artex-ida-mcp artex-mcp-bridge-ida artex-mcp-bridge-windbg zword-mcp artex-mcp-bridge-zword windows-lab-mcp qtest-mcp
 ```
 
 ## Lab tooling repo (`~/labkit`)
